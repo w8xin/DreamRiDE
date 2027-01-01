@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamRiDE: A Contact-Aware World Model with Reusable Interaction Dynamics across Environments</title>
+<meta name="citation_title" content="DreamRiDE: A Contact-Aware World Model with Reusable Interaction Dynamics across Environments">
+<meta property="og:title" content="DreamRiDE: A Contact-Aware World Model with Reusable Interaction Dynamics across Environments">
+<meta name="description" content="DreamRiDE combines shared humanoid dynamics equations and a shared contact solver with interchangeable scene modules for a skateboard, a cart, inline skates and multi-terrain locomotion.">
+<meta name="citation_author" content="Woojin Kim">
+<meta name="citation_author" content="Eunseom Pyo">
+<meta name="citation_author" content="Woojin Wie">
+<meta name="citation_author" content="Insu Park">
+<meta name="citation_author" content="Andrew Jaeyong Choi">
+<meta name="theme-color" content="#060a10">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<noscript><style>
+.night{height:auto}.bed{height:auto}.reveal{position:relative;left:0;top:0;transform:none;margin:100svh auto 3rem;--a:1;--b:1;--c:1}
+.mast{height:14svh}.lift,.explore,.pillow,.reverie{display:none}
+</style></noscript>
+</head>
+<body>
+<main id="top">
+  <section class="night" aria-labelledby="paper-title">
+    <div id="paper" tabindex="-1"></div>
+    <div class="bed">
+      <img class="pillow" src="night/pillow.png" alt="" fetchpriority="high">
+      <div class="robot-head">
+        <img src="night/head.png" width="1530" height="1836" alt="A K1 humanoid lying on a pillow, facing you.">
+      </div>
+      <div class="reverie" aria-hidden="true">
+        <svg viewBox="0 0 280 206" fill="none" class="bubble">
+          <defs>
+            <linearGradient id="mist" x2=".25" y2="1">
+              <stop stop-color="#fff" stop-opacity=".46"/>
+              <stop offset="1" stop-color="#eff6ff" stop-opacity=".24"/>
+            </linearGradient>
+            <!-- No drawn line: light gathers inside the edge, amber from the lamp side to blue on the other. -->
+            <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="20" y1="200" x2="235" y2="20">
+              <stop stop-color="#ffc490" stop-opacity=".95"/>
+              <stop offset=".3" stop-color="#ffe0c8" stop-opacity=".55"/>
+              <stop offset=".55" stop-color="#d3e2ff" stop-opacity=".5"/>
+              <stop offset="1" stop-color="#e6f1ff"/>
+            </linearGradient>
+            <clipPath id="inside">
+              <path d="M66 82C61 51 85 29 114 36C135 4 185 9 199 44C230 33 256 59 249 87C286 111 261 163 224 156C211 180 181 187 156 173C133 195 98 185 87 163C38 169 26 99 66 82Z"/>
+              <ellipse class="puff-c" cx="51" cy="173" rx="10.5" ry="9" transform="rotate(-22 51 173)"/>
+              <circle class="puff-b" cx="22" cy="190" r="5"/>
+            </clipPath>
+            <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.8"/></filter>
+          </defs>
+          <g fill="url(#mist)">
+            <path d="M66 82C61 51 85 29 114 36C135 4 185 9 199 44C230 33 256 59 249 87C286 111 261 163 224 156C211 180 181 187 156 173C133 195 98 185 87 163C38 169 26 99 66 82Z"/>
+            <ellipse class="puff-c" cx="51" cy="173" rx="10.5" ry="9" transform="rotate(-22 51 173)"/>
+            <circle class="puff-b" cx="22" cy="190" r="5"/>
+          </g>
+          <g clip-path="url(#inside)">
+            <g stroke="url(#rim)" filter="url(#soft)">
+              <path d="M66 82C61 51 85 29 114 36C135 4 185 9 199 44C230 33 256 59 249 87C286 111 261 163 224 156C211 180 181 187 156 173C133 195 98 185 87 163C38 169 26 99 66 82Z" stroke-width="9"/>
+              <ellipse class="puff-c" cx="51" cy="173" rx="10.5" ry="9" transform="rotate(-22 51 173)" stroke-width="3.5"/>
+              <circle class="puff-b" cx="22" cy="190" r="5" stroke-width="2"/>
+            </g>
+          </g>
+          <circle class="puff-a" cx="4" cy="202" r="1.9" fill="#e9f2ff"/>
+        </svg>
+        <div class="thought">
+          <img class="current" src="media/clouds/obj_skateboard.webp" alt="">
+          <img src="media/clouds/obj_cart.webp" alt="">
+          <img src="media/clouds/obj_inline.webp" alt="">
+          <img src="media/clouds/obj_terrain.webp" alt="">
+        </div>
+      </div>
+      <div class="fold" aria-hidden="true">
+        <img id="cloth" src="night/duvet.png" fetchpriority="high" alt="">
+        <canvas id="fabric"></canvas>
+        <img class="hand left" src="night/left.png" alt="" width="880" height="880">
+        <img class="hand right" src="night/right.png" alt="" width="880" height="880">
+      </div>
+      <header class="mast">
+        <a class="brand" href="#top" aria-label="DreamRiDE home">
+          <span><i>Dream</i>RiDE</span>
+        </a>
+        <div class="partners">
+          <a class="gachon" href="https://www.gachon.ac.kr/" target="_blank" rel="noopener"><img src="logos/gachon.svg" alt="Gachon University"></a>
+          <a class="irasc" href="https://sites.google.com/view/irasc/home?authuser=0" target="_blank" rel="noopener"><img src="logos/irasc.png" alt="iRASC"></a>
+          <a class="robotis" href="https://docs.robotis.com/docs/systems/aisapiens/introduction" target="_blank" rel="noopener"><img src="logos/robotis.png" alt="ROBOTIS"></a>
+        </div>
+        <a class="shortcut" href="#film" aria-label="Watch film">
+          <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="none" stroke="currentColor"/><path d="M14 11.5 23 17l-9 5.5Z" fill="currentColor"/></svg>
+          <span>Watch film</span>
+        </a>
+      </header>
+      <a class="lift" href="#paper" aria-label="Pull up the blanket and reveal the paper">
+        <svg viewBox="0 0 36 42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M18 38V5m-9 9 9-9 9 9"/></svg>
+        <span>Scroll to dream</span>
+      </a>
+      <div class="reveal">
+        <h1 id="paper-title"><span class="paper-mark"><i>Dream</i>RiDE<span class="assist">: </span></span><span class="subtitle">A Contact-Aware World Model with <br>Reusable Interaction Dynamics across Environments</span></h1>
+        <div class="credits">
+          <p class="names"><span>Woojin Kim<sup>1</sup></span> <span>Eunseom Pyo<sup>1</sup></span> <span>Woojin Wie<sup>2</sup></span> <span>Insu Park<sup>2</sup></span> <span><a href="https://sites.google.com/view/irasc/people/professor?authuser=0" target="_blank" rel="noopener">Andrew Jaeyong Choi</a><sup>1†</sup></span></p>
+          <p class="places"><span><sup>1</sup>Gachon University</span> <span><sup>2</sup>ROBOTIS</span> <span><sup>†</sup>Corresponding author</span></p>
+        </div>
+        <p class="soon">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5z M14 2v6h5M8 12h8M8 16h6"/></svg>
+          Paper coming soon
+        </p>
+      </div>
+      <a class="explore" href="#overview">Explore the research <svg width="16" height="20" viewBox="0 0 16 20" aria-hidden="true"><path d="M8 1v17M2 12l6 6 6-6" stroke="currentColor" stroke-width="1.25" fill="none"/></svg></a>
+    </div>
+  </section>
+  <figure class="film" id="film">
+    <div class="screen">
+      <video poster="night/sim2real.jpg" width="1920" height="1080" controls muted loop playsinline preload="none" aria-label="K1 humanoid robots pushing carts and a wheelchair, inline skating and skateboarding. Silent film.">
+        <source src="night/sim2real-small.mp4" type="video/mp4" media="(max-width: 960px)">
+        <source src="night/sim2real.mp4" type="video/mp4">
+      </video>
+    </div>
+  </figure>
+
+<article class="study">
+  <section class="chapter overview" id="overview" aria-labelledby="overview-title">
+    <div class="overview-copy">
+      <h2 id="overview-title">Overview</h2>
+      <p>How can one model predict a humanoid’s motion as it rides a skateboard, pushes a cart, skates or crosses uneven terrain?</p>
+      <p>DreamRiDE uses the same robot dynamics equations and contact solver for every task. A <strong>scene module</strong> describes how each object or surface responds. No parameters in the shared computation are trained on these tasks. Inside this model, we fine-tune a separate pretrained policy for each task.</p>
+    </div>
+    <figure class="rollout">
+      <svg class="imagined" viewBox="0 0 480 206" role="img" aria-label="K1 pushes off on a skateboard in three poses from a simulation. A circle enlarges its foot on the deck." fill="none">
+        <clipPath id="lens"><circle cx="394" cy="101" r="84"/></clipPath>
+        <image href="media/imagined-1.webp" x="-31.3" y="-3.7" width="156.9" height="195.3" opacity=".55"/>
+        <image href="media/imagined-2.webp" x="72.7" y="-3.7" width="156.9" height="195.3" opacity=".78"/>
+        <image href="media/imagined-3.webp" x="176.7" y="-3.7" width="156.9" height="195.3"/>
+        <circle cx="394" cy="101" r="84" fill="#f0f0f1"/>
+        <image href="media/imagined-foot.webp" x="310" y="17" width="168" height="168" clip-path="url(#lens)"/>
+        <path class="lens-line" d="M276.6 139.7L315.1 72.3M282.9 170.9L347.0 170.6"/>
+        <circle class="lens-line" cx="264.9" cy="158.3" r="22.0"/>
+        <circle class="lens-line" cx="394" cy="101" r="84"/>
+        <path class="time" d="M4 194Q140 191.500 312 194M301 187L313 194L301 201M39.5 188.500l-.6 11M143.5 188l-.4 10.500M247.5 188.300l.4 10.500"/>
+      </svg>
+      <figcaption>Simulation rollout <span>·</span> 0.64 s</figcaption>
+    </figure>
+  </section>
+
+  <section class="chapter results" id="results" aria-labelledby="results-title">
+    <h2 id="results-title">Simulation Results</h2>
+    <ul class="score-list">
+      <li class="score">
+        <div class="object-pic moving" aria-hidden="true"><video class="result-loop" src="media/move_skateboard.mp4" poster="media/move_skateboard.webp" width="528" height="462" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1"></video></div>
+        <h3>Skateboard</h3>
+        <div class="rate">97.0<span>%</span></div>
+        <div class="raw"><span class="assist">Successful trials / total trials </span>2,980 / 3,072</div>
+        <p>Stay upright for 18 seconds with each foot on the deck for at least half its reference time.</p>
+        <a class="watch-link" href="#trial-skateboard" data-choose="skateboard" aria-label="Watch skateboard simulation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.8 19 12 7 19.2Z"/></svg>Watch video</a>
+      </li>
+      <li class="score">
+        <div class="object-pic moving" aria-hidden="true"><video class="result-loop" src="media/move_cart.mp4" poster="media/move_cart.webp" width="528" height="462" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1"></video></div>
+        <h3>Cart</h3>
+        <div class="rate">99.9<span>%</span></div>
+        <div class="raw"><span class="assist">Successful trials / total trials </span>1,534 / 1,536</div>
+        <p>Push the cart at least 2 m and stay upright through the end.</p>
+        <a class="watch-link" href="#trial-cart" data-choose="cart" aria-label="Watch cart simulation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.8 19 12 7 19.2Z"/></svg>Watch video</a>
+      </li>
+      <li class="score">
+        <div class="object-pic moving" aria-hidden="true"><video class="result-loop" src="media/move_inline.mp4" poster="media/move_inline.webp" width="528" height="462" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1"></video></div>
+        <h3>Inline skates</h3>
+        <div class="rate">99.2<span>%</span></div>
+        <div class="raw"><span class="assist">Successful trials / total trials </span>1,523 / 1,536</div>
+        <p>Weave past three cones on one foot and stay upright through the end.</p>
+        <a class="watch-link" href="#trial-inline" data-choose="inline" aria-label="Watch inline skates simulation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.8 19 12 7 19.2Z"/></svg>Watch video</a>
+      </li>
+      <li class="score">
+        <div class="object-pic"><img src="media/terrain-course.png" alt="" loading="lazy" width="180" height="122"></div>
+        <h3>Multi-terrain</h3>
+        <div class="rate">95.2<span>%</span></div>
+        <div class="raw"><span class="assist">Successful trials / total trials </span>1,463 / 1,536</div>
+        <p>Step ascent only. The robot must finish on top of the platform.</p>
+        <a class="watch-link" href="#trial-multi-terrain" data-choose="multi-terrain" aria-label="Watch multi-terrain simulation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.8 19 12 7 19.2Z"/></svg>Watch video</a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="chapter experiments" id="experiments" aria-labelledby="experiments-title">
+    <h2 id="experiments-title">Experiments</h2>
+    <p class="context">All simulations play at real speed. The cart video shows a trial from an earlier evaluation. The other three are separate demonstrations.</p>
+    <span class="trial-anchor" id="trial-skateboard" aria-hidden="true"></span><span class="trial-anchor" id="trial-cart" aria-hidden="true"></span><span class="trial-anchor" id="trial-inline" aria-hidden="true"></span><span class="trial-anchor" id="trial-multi-terrain" aria-hidden="true"></span><div class="watcher">
+      <figure id="trial-player">
+        <div class="trial-window">
+          <video id="trial-video" width="1920" height="1080" controls muted playsinline preload="none"
+                 src="media/skateboard.mp4" poster="media/skateboard.jpg" aria-label="Skateboard simulation"></video>
+          <button type="button" id="start-trial" aria-label="Play simulation" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.8 19 12 7 19.2Z"/></svg></button>
+        </div>
+      </figure>
+      <ul aria-label="Simulation clips" class="clip-list">
+        <li><a class="clip" data-clip="skateboard"
+            href="media/skateboard.mp4" aria-label="Watch Skateboard, 0:19" aria-current="true">
+            <span class="thumb"><img src="media/skateboard.jpg" alt="" loading="lazy" width="160" height="90"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.8 19 12 7 19.2Z"/></svg></span></span>
+            <span class="clip-name">Skateboard<small>Three pushes</small></span>
+            <span class="length">0:19</span>
+          </a></li><li><a class="clip" data-clip="cart"
+            href="media/cart.mp4" aria-label="Watch Cart, 0:30">
+            <span class="thumb"><img src="media/cart.jpg" alt="" loading="lazy" width="160" height="90"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.8 19 12 7 19.2Z"/></svg></span></span>
+            <span class="clip-name">Cart<small>10 kg load</small></span>
+            <span class="length">0:30</span>
+          </a></li><li><a class="clip" data-clip="inline"
+            href="media/inline.mp4" aria-label="Watch Inline skates, 0:28">
+            <span class="thumb"><img src="media/inline.jpg" alt="" loading="lazy" width="160" height="90"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.8 19 12 7 19.2Z"/></svg></span></span>
+            <span class="clip-name">Inline skates<small>Balance demo</small></span>
+            <span class="length">0:28</span>
+          </a></li><li><a class="clip" data-clip="multi-terrain"
+            href="media/multi-terrain.mp4" aria-label="Watch Multi-terrain, 0:40">
+            <span class="thumb"><img src="media/multi-terrain.jpg" alt="" loading="lazy" width="160" height="90"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.8 19 12 7 19.2Z"/></svg></span></span>
+            <span class="clip-name">Multi-terrain<small>Ramp and stairs</small></span>
+            <span class="length">0:40</span>
+          </a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter citation" id="citation" aria-labelledby="citation-title">
+    <div class="section-line">
+      <h2 id="citation-title">Citation</h2>
+      <button class="icon-link copy-bib" type="button" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg>
+        <span>Copy BibTeX</span>
+      </button>
+    </div>
+    <p class="paper-name"><cite>DreamRiDE: A Contact-Aware World Model with Reusable Interaction Dynamics across Environments</cite></p>
+    <p class="citation-authors">Woojin Kim, Eunseom Pyo, Woojin Wie, Insu Park, and Andrew Jaeyong Choi</p>
+    <details class="bibtex">
+      <summary>View BibTeX<span class="sum-sign" aria-hidden="true"></span></summary>
+      <pre tabindex="0"><code id="bib-code">@unpublished{kimDreamRiDE,
+  title  = {{DreamRiDE}: A Contact-Aware World Model with Reusable Interaction Dynamics across Environments},
+  author = {Kim, Woojin and Pyo, Eunseom and Wie, Woojin and Park, Insu and Choi, Andrew Jaeyong},
+  note   = {Manuscript}
+}</code></pre>
+    </details>
+    <span id="copy-status" class="assist" role="status" aria-live="polite"></span>
+  </section>
+</article>
+
+</main>
+
+<footer id="acknowledgements">
+  <h2>Acknowledgements</h2>
+  <p>This work was supported by ROBOTIS Co., Ltd., which provided the ROBOTIS K1 humanoid robot and computing resources.</p>
+  <a class="to-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+</footer>
+
+
+<script src="script.js"></script>
+</body>
+</html>
